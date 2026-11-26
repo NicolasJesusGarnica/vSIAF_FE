@@ -51,19 +51,49 @@
         <!-- Columna Derecha: Nombre del Rubro y Observaciones -->
         <div class="col-right">
           <div class="form-row">
-            <label class="field-label" for="nombreSelect">Nombre</label>
-            <div class="select-wrapper">
-              <select
-                id="nombreSelect"
-                class="fox-select"
-                [value]="grupoId()"
-                (change)="onNombreSelectChange($any($event.target).value)"
-                [disabled]="mode() !== 'VIEW'"
+            <label class="field-label" for="nombreCombo">Nombre</label>
+            <div class="select-wrapper" #comboboxWrapper>
+              <div
+                id="nombreCombo"
+                class="fox-combobox"
+                [class.fox-combobox--open]="dropdownOpen()"
+                [class.fox-combobox--disabled]="mode() !== 'VIEW'"
+                tabindex="0"
+                (click)="toggleDropdown()"
+                (keydown)="onComboKeydown($event)"
               >
-                @for (c of codconts(); track c.id) {
-                  <option [value]="c.id">{{ c.descripcion }}</option>
-                }
-              </select>
+                <div class="fox-combobox__value">
+                  {{ nombre() }}
+                </div>
+                <button
+                  type="button"
+                  class="fox-combobox__arrow"
+                  tabindex="-1"
+                  [disabled]="mode() !== 'VIEW'"
+                  aria-label="Desplegar grupos contables"
+                >
+                  <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true">
+                    <path d="M1 1L4.5 4.5L8 1" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              @if (dropdownOpen()) {
+                <div class="fox-combobox__list" #dropdownList role="listbox">
+                  @for (c of codconts(); track c.id) {
+                    <div
+                      class="fox-combobox__item"
+                      [class.fox-combobox__item--selected]="c.id === grupoId()"
+                      [attr.data-id]="c.id"
+                      role="option"
+                      [attr.aria-selected]="c.id === grupoId()"
+                      (click)="selectGrupoFromDropdown(c, $event)"
+                    >
+                      {{ c.descripcion }}
+                    </div>
+                  }
+                </div>
+              }
             </div>
           </div>
 

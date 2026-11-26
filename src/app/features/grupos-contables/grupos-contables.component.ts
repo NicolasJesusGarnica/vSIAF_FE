@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auxiliar } from '@core/models/auxiliar.model';
@@ -17,9 +17,13 @@ export class GruposContablesComponent implements OnInit {
   private readonly service = inject(GruposContablesService);
   private readonly router = inject(Router);
 
+  @ViewChild('comboboxWrapper') comboboxWrapper?: ElementRef<HTMLElement>;
+  @ViewChild('dropdownList') dropdownList?: ElementRef<HTMLElement>;
+
   // Catálogo completo de grupos contables
   protected readonly codconts = signal<Codcont[]>([]);
   protected readonly selectedCodcont = signal<Codcont | null>(null);
+  protected readonly dropdownOpen = signal<boolean>(false);
 
   // Campos principales del Grupo Contable (editables en modo EDIT)
   protected readonly grupoId = signal<number>(1);
@@ -83,6 +87,73 @@ export class GruposContablesComponent implements OnInit {
     this.cargarAuxiliares(c.id);
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.dropdownOpen()) return;
+    const target = event.target as Node | null;
+    if (this.comboboxWrapper && target && !this.comboboxWrapper.nativeElement.contains(target)) {
+      this.dropdownOpen.set(false);
+    }
+  }
+
+  toggleDropdown(): void {
+    if (this.mode() !== 'VIEW') return;
+    const next = !this.dropdownOpen();
+    this.dropdownOpen.set(next);
+    if (next) {
+      this.scrollToSelectedOption();
+    }
+  }
+
+  selectGrupoFromDropdown(c: Codcont, event: MouseEvent): void {
+    event.stopPropagation();
+    this.dropdownOpen.set(false);
+    this.aplicarGrupo(c);
+  }
+
+  onComboKeydown(event: KeyboardEvent): void {
+    if (this.mode() !== 'VIEW') return;
+    const list = this.codconts();
+    if (!list.length) return;
+
+    if (event.key === 'Escape') {
+      this.dropdownOpen.set(false);
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.toggleDropdown();
+      return;
+    }
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const idx = list.findIndex((c) => c.id === this.grupoId());
+      const nextIdx =
+        event.key === 'ArrowDown'
+          ? Math.min(idx + 1, list.length - 1)
+          : Math.max(idx - 1, 0);
+      if (nextIdx >= 0 && list[nextIdx]) {
+        this.aplicarGrupo(list[nextIdx]);
+        if (this.dropdownOpen()) {
+          this.scrollToSelectedOption();
+        }
+      }
+    }
+  }
+
+  private scrollToSelectedOption(): void {
+    setTimeout(() => {
+      const container = this.dropdownList?.nativeElement;
+      if (!container) return;
+      const selected = container.querySelector('.fox-combobox__item--selected') as HTMLElement | null;
+      if (selected) {
+        selected.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
   onGrupoIdChange(val: string): void {
     const num = parseInt(val, 10);
     if (isNaN(num)) return;
@@ -91,14 +162,6 @@ export class GruposContablesComponent implements OnInit {
       this.aplicarGrupo(found);
     } else {
       this.grupoId.set(num);
-    }
-  }
-
-  onNombreSelectChange(val: string): void {
-    const num = parseInt(val, 10);
-    const found = this.codconts().find((c) => c.id === num);
-    if (found) {
-      this.aplicarGrupo(found);
     }
   }
 
@@ -125,6 +188,7 @@ export class GruposContablesComponent implements OnInit {
   }
 
   onNuevo(): void {
+    this.dropdownOpen.set(false);
     // En modo NUEVO se agrega un nuevo auxiliar al grupo actual
     const existentes = this.auxiliares();
     let maxCodigo = 0;
@@ -143,6 +207,7 @@ export class GruposContablesComponent implements OnInit {
   }
 
   onModificar(): void {
+    this.dropdownOpen.set(false);
     this.mode.set('EDIT');
     const aux = this.selectedAuxiliar();
     if (aux) {
