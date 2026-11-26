@@ -17,63 +17,103 @@ export class GruposContablesComponent implements OnInit {
   private readonly service = inject(GruposContablesService);
   private readonly router = inject(Router);
 
-  // Estados reactivos (Signals)
+  // Catálogo completo de grupos contables
   protected readonly codconts = signal<Codcont[]>([]);
   protected readonly selectedCodcont = signal<Codcont | null>(null);
+
+  // Campos principales del Grupo Contable (editables en modo EDIT)
+  protected readonly grupoId = signal<number>(1);
+  protected readonly vidaUtil = signal<number>(40);
+  protected readonly nombre = signal<string>('EDIFICACIONES');
+  protected readonly observaciones = signal<string>('');
+  protected readonly deprecia = signal<boolean>(true);
+  protected readonly actualiza = signal<boolean>(true);
+
+  // Subtabla de Auxiliares
   protected readonly auxiliares = signal<Auxiliar[]>([]);
   protected readonly selectedAuxiliar = signal<Auxiliar | null>(null);
 
-  // Modo de operación: 'VIEW' (lectura), 'NEW' (creando nuevo auxiliar), 'EDIT' (modificando auxiliar)
+  // Modo de operación: 'VIEW' | 'NEW' | 'EDIT'
   protected readonly mode = signal<'VIEW' | 'NEW' | 'EDIT'>('VIEW');
 
-  // Campos para edición/creación del auxiliar
+  // Campos temporales para crear/editar auxiliar
   protected readonly editCodigo = signal<string>('');
   protected readonly editNombre = signal<string>('');
   protected readonly loading = signal<boolean>(false);
   protected readonly statusMessage = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.cargarGrupos();
+  constructor() {
+    // Inicialización inmediata síncrona con el catálogo local para evitar cualquier pantalla vacía
+    const iniciales = this.service.getLocalCodconts();
+    this.codconts.set(iniciales);
+    if (iniciales.length > 0) {
+      this.aplicarGrupo(iniciales[0]);
+    }
   }
 
-  cargarGrupos(): void {
+  ngOnInit(): void {
+    this.cargarGruposDesdeServidor();
+  }
+
+  cargarGruposDesdeServidor(): void {
     this.loading.set(true);
     this.service.getCodconts().subscribe({
       next: (data) => {
-        this.codconts.set(data);
         this.loading.set(false);
-        if (data.length > 0) {
-          // Seleccionar Edificaciones (ID 1) por defecto si existe
-          const inicial = data.find((c) => c.id === 1) || data[0];
-          this.seleccionarGrupo(inicial);
+        if (data && data.length > 0) {
+          this.codconts.set(data);
+          const actualId = this.grupoId();
+          const actual = data.find((c) => c.id === actualId) || data[0];
+          this.aplicarGrupo(actual);
         }
       },
       error: () => this.loading.set(false),
     });
   }
 
-  seleccionarGrupo(codcont: Codcont): void {
-    this.selectedCodcont.set(codcont);
-    this.selectedAuxiliar.set(null);
-    this.mode.set('VIEW');
-    this.statusMessage.set(null);
-    this.cargarAuxiliares(codcont.id);
+  aplicarGrupo(c: Codcont): void {
+    this.selectedCodcont.set(c);
+    this.grupoId.set(c.id);
+    this.vidaUtil.set(c.vidaUtilAnios || 0);
+    this.nombre.set(c.descripcion || '');
+    this.observaciones.set(c.observaciones || '');
+    this.deprecia.set(Boolean(c.deprecia));
+    this.actualiza.set(Boolean(c.actualiza));
+
+    this.cargarAuxiliares(c.id);
   }
 
-  onGrupoChange(idStr: string): void {
-    const id = Number(idStr);
-    const found = this.codconts().find((c) => c.id === id);
+  onGrupoIdChange(val: string): void {
+    const num = parseInt(val, 10);
+    if (isNaN(num)) return;
+    const found = this.codconts().find((c) => c.id === num);
     if (found) {
-      this.seleccionarGrupo(found);
+      this.aplicarGrupo(found);
+    } else {
+      this.grupoId.set(num);
+    }
+  }
+
+  onNombreSelectChange(val: string): void {
+    const num = parseInt(val, 10);
+    const found = this.codconts().find((c) => c.id === num);
+    if (found) {
+      this.aplicarGrupo(found);
     }
   }
 
   cargarAuxiliares(codcontId: number): void {
+    // Carga síncrona inmediata de la memoria local
+    const locales = this.service.getLocalAuxiliares(codcontId);
+    this.auxiliares.set(locales);
+    this.selectedAuxiliar.set(locales.length > 0 ? locales[0] : null);
+
+    // Y sincronización asíncrona con el backend
     this.service.getAuxiliaresByCodcontId(codcontId).subscribe({
-      next: (list) => {
-        this.auxiliares.set(list);
-        if (list.length > 0) {
-          this.selectedAuxiliar.set(list[0]);
+      next: (remotos) => {
+        this.auxiliares.set(remotos);
+        if (remotos.length > 0 && !this.selectedAuxiliar()) {
+          this.selectedAuxiliar.set(remotos[0]);
         }
       },
     });
@@ -85,10 +125,7 @@ export class GruposContablesComponent implements OnInit {
   }
 
   onNuevo(): void {
-    const grupo = this.selectedCodcont();
-    if (!grupo) return;
-
-    // Calcular siguiente código correlativo numérico
+    // En modo NUEVO se agrega un nuevo auxiliar al grupo actual
     const existentes = this.auxiliares();
     let maxCodigo = 0;
     existentes.forEach((a) => {
@@ -102,44 +139,44 @@ export class GruposContablesComponent implements OnInit {
     this.editCodigo.set(siguienteCodigo);
     this.editNombre.set('');
     this.mode.set('NEW');
-    this.statusMessage.set('Ingrese el nombre del nuevo auxiliar y presione Guardar.');
+    this.statusMessage.set('Ingrese el nombre del auxiliar y presione Guardar.');
   }
 
   onModificar(): void {
-    const aux = this.selectedAuxiliar();
-    if (!aux) return;
-
-    this.editCodigo.set(aux.codigo);
-    this.editNombre.set(aux.nombre);
     this.mode.set('EDIT');
-    this.statusMessage.set('Modifique el nombre del auxiliar y presione Guardar.');
+    const aux = this.selectedAuxiliar();
+    if (aux) {
+      this.editCodigo.set(aux.codigo);
+      this.editNombre.set(aux.nombre);
+    }
+    this.statusMessage.set('Modifique los campos (Vida Útil, Deprecia, Actualiza, Observaciones o Auxiliar) y presione Guardar.');
   }
 
   onGuardar(): void {
-    const nombre = this.editNombre().trim().toUpperCase();
-    if (!nombre) {
-      alert('Debe ingresar el nombre del auxiliar.');
-      return;
-    }
-
     const grupo = this.selectedCodcont();
     if (!grupo) return;
 
     if (this.mode() === 'NEW') {
-      const nuevo: Auxiliar = {
+      const nombreAux = this.editNombre().trim().toUpperCase();
+      if (!nombreAux) {
+        alert('Debe ingresar el nombre del auxiliar.');
+        return;
+      }
+
+      const nuevoAux: Auxiliar = {
         codigo: this.editCodigo().trim(),
-        nombre: nombre,
+        nombre: nombreAux,
         codcontId: grupo.id,
       };
 
       this.loading.set(true);
-      this.service.createAuxiliar(nuevo).subscribe({
+      this.service.createAuxiliar(nuevoAux).subscribe({
         next: (created) => {
           this.loading.set(false);
           this.mode.set('VIEW');
           this.cargarAuxiliares(grupo.id);
           this.selectedAuxiliar.set(created);
-          this.statusMessage.set('Auxiliar registrado exitosamente.');
+          this.statusMessage.set('Auxiliar agregado exitosamente.');
         },
         error: (err) => {
           this.loading.set(false);
@@ -147,36 +184,73 @@ export class GruposContablesComponent implements OnInit {
         },
       });
     } else if (this.mode() === 'EDIT') {
-      const actual = this.selectedAuxiliar();
-      if (!actual || !actual.id) return;
-
-      const modificado: Auxiliar = {
-        ...actual,
-        codigo: this.editCodigo().trim(),
-        nombre: nombre,
+      // Guardar cambios del Grupo Contable (Vida Útil, Observaciones, Deprecia, Actualiza)
+      const codcontModificado: Codcont = {
+        ...grupo,
+        vidaUtilAnios: this.vidaUtil(),
+        observaciones: this.observaciones().trim() || null,
+        deprecia: this.deprecia(),
+        actualiza: this.actualiza(),
       };
 
       this.loading.set(true);
-      this.service.updateAuxiliar(actual.id, modificado).subscribe({
-        next: (updated) => {
-          this.loading.set(false);
-          this.mode.set('VIEW');
-          this.cargarAuxiliares(grupo.id);
-          this.selectedAuxiliar.set(updated);
-          this.statusMessage.set('Auxiliar modificado exitosamente.');
+      this.service.updateCodcont(grupo.id, codcontModificado).subscribe({
+        next: (updatedCodcont) => {
+          this.selectedCodcont.set(updatedCodcont);
+
+          // Si también se estaba editando un auxiliar existente
+          const aux = this.selectedAuxiliar();
+          const nuevoNombreAux = this.editNombre().trim().toUpperCase();
+
+          if (aux && aux.id && nuevoNombreAux && nuevoNombreAux !== aux.nombre) {
+            const auxModificado: Auxiliar = {
+              ...aux,
+              nombre: nuevoNombreAux,
+            };
+            this.service.updateAuxiliar(aux.id, auxModificado).subscribe({
+              next: (updatedAux) => {
+                this.loading.set(false);
+                this.mode.set('VIEW');
+                this.cargarAuxiliares(grupo.id);
+                this.selectedAuxiliar.set(updatedAux);
+                this.statusMessage.set('Cambios guardados exitosamente.');
+              },
+              error: () => {
+                this.loading.set(false);
+                this.mode.set('VIEW');
+                this.cargarAuxiliares(grupo.id);
+                this.statusMessage.set('Grupo guardado.');
+              },
+            });
+          } else {
+            this.loading.set(false);
+            this.mode.set('VIEW');
+            this.statusMessage.set('Cambios guardados exitosamente.');
+          }
         },
         error: (err) => {
           this.loading.set(false);
-          alert('Error al modificar auxiliar: ' + (err.error?.message || err.message));
+          alert('Error al guardar cambios: ' + (err.error?.message || err.message));
         },
       });
     }
   }
 
+  onDeshacer(): void {
+    const grupo = this.selectedCodcont();
+    if (grupo) {
+      this.aplicarGrupo(grupo);
+    }
+    this.mode.set('VIEW');
+    this.editCodigo.set('');
+    this.editNombre.set('');
+    this.statusMessage.set(null);
+  }
+
   onEliminar(): void {
     const aux = this.selectedAuxiliar();
     if (!aux || !aux.id) {
-      alert('Seleccione un auxiliar para eliminar.');
+      alert('Seleccione un auxiliar de la tabla para eliminar.');
       return;
     }
 
@@ -199,13 +273,6 @@ export class GruposContablesComponent implements OnInit {
         alert('No se pudo eliminar el auxiliar: ' + (err.error?.message || err.message));
       },
     });
-  }
-
-  onDeshacer(): void {
-    this.mode.set('VIEW');
-    this.editCodigo.set('');
-    this.editNombre.set('');
-    this.statusMessage.set(null);
   }
 
   onSalir(): void {

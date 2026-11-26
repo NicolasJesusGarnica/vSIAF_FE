@@ -92,6 +92,10 @@
   margin-bottom: 6px;
 }
 
+.form-row--obs {
+  align-items: flex-start;
+}
+
 .field-label {
   font-weight: bold;
   color: #003673;
@@ -104,7 +108,7 @@
 }
 
 .col-right .field-label {
-  width: 90px;
+  width: 88px;
 }
 
 /* Inputs de estilo FoxPro (fondo crema/amarillo pálido) */
@@ -121,8 +125,13 @@
 }
 
 .fox-input--num {
-  width: 50px;
+  width: 54px;
   text-align: right;
+}
+
+.fox-input--editable {
+  background: #ffffff !important;
+  border: 2px inset #005bb7 !important;
 }
 
 .select-wrapper {
@@ -132,9 +141,9 @@
 .fox-select {
   width: 100%;
   height: 22px;
-  background: #005bb7;
-  color: #ffffff;
-  border: 1px solid #003975;
+  background: #ffffff;
+  color: #000000;
+  border: 2px inset #97aabf;
   font-family: inherit;
   font-size: 11px;
   font-weight: bold;
@@ -151,6 +160,7 @@
 
 .fox-textarea {
   flex: 1;
+  height: 52px;
   background: #ffffe6;
   border: 2px inset #97aabf;
   padding: 4px;
@@ -159,6 +169,11 @@
   color: #000000;
   resize: none;
   box-sizing: border-box;
+}
+
+.fox-textarea--editable {
+  background: #ffffff !important;
+  border: 2px inset #005bb7 !important;
 }
 
 /* Banderas Checkbox */
@@ -179,10 +194,18 @@
   cursor: default;
 }
 
+.fox-checkbox-label--active {
+  cursor: pointer;
+}
+
 .fox-checkbox {
   width: 14px;
   height: 14px;
   accent-color: #005bb7;
+  cursor: pointer;
+}
+
+.fox-checkbox:disabled {
   cursor: default;
 }
 

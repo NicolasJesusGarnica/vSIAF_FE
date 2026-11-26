@@ -1,11 +1,11 @@
 <div class="window-overlay">
   <div class="vsiaf-window">
-    <!-- Barra de título clásica de ventana -->
+    <!-- Barra de título clásica de ventana Visual FoxPro -->
     <div class="window-titlebar">
       <span>GRUPOS CONTABLES</span>
     </div>
 
-    <!-- Encabezado con banner azul degradado -->
+    <!-- Encabezado con banner azul degradado institucional UATF -->
     <div class="window-header">
       <div class="header-unit-info">
         <span class="unit-label">UNIDAD: UATF</span>
@@ -18,86 +18,94 @@
 
     <!-- Cuerpo del formulario -->
     <div class="window-body">
-      @if (selectedCodcont(); as grupo) {
-        <div class="top-form-grid">
-          <!-- Columna Izquierda: Grupo y Vida Útil -->
-          <div class="col-left">
-            <div class="form-row">
-              <label class="field-label" for="grupoInput">Grupo</label>
-              <input
-                id="grupoInput"
-                type="text"
-                class="fox-input fox-input--num"
-                [value]="grupo.id"
-                readonly
-              />
-            </div>
-            <div class="form-row">
-              <label class="field-label" for="vidaUtilInput">Vida Util</label>
-              <input
-                id="vidaUtilInput"
-                type="text"
-                class="fox-input fox-input--num"
-                [value]="grupo.vidaUtilAnios"
-                readonly
-              />
-            </div>
+      <!-- Sección Superior: Grupo, Vida Útil, Nombre y Observaciones (SIEMPRE VISIBLE) -->
+      <div class="top-form-grid">
+        <!-- Columna Izquierda: Grupo y Vida Útil -->
+        <div class="col-left">
+          <div class="form-row">
+            <label class="field-label" for="grupoInput">Grupo</label>
+            <input
+              id="grupoInput"
+              type="text"
+              class="fox-input fox-input--num"
+              [value]="grupoId()"
+              (change)="onGrupoIdChange($any($event.target).value)"
+              (keydown.enter)="onGrupoIdChange($any($event.target).value)"
+              [readonly]="mode() !== 'VIEW'"
+            />
           </div>
-
-          <!-- Columna Derecha: Nombre del Rubro y Observaciones -->
-          <div class="col-right">
-            <div class="form-row">
-              <label class="field-label" for="nombreSelect">Nombre</label>
-              <div class="select-wrapper">
-                <select
-                  id="nombreSelect"
-                  class="fox-select"
-                  [value]="grupo.id"
-                  (change)="onGrupoChange($any($event.target).value)"
-                  [disabled]="mode() !== 'VIEW'"
-                >
-                  @for (c of codconts(); track c.id) {
-                    <option [value]="c.id">{{ c.descripcion }}</option>
-                  }
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <label class="field-label" for="obsTextarea">Observaciones</label>
-              <textarea
-                id="obsTextarea"
-                class="fox-textarea"
-                rows="3"
-                [value]="grupo.observaciones || ''"
-                readonly
-              ></textarea>
-            </div>
+          <div class="form-row">
+            <label class="field-label" for="vidaUtilInput">Vida Util</label>
+            <input
+              id="vidaUtilInput"
+              type="number"
+              class="fox-input fox-input--num"
+              [ngModel]="vidaUtil()"
+              (ngModelChange)="vidaUtil.set($event)"
+              [readonly]="mode() !== 'EDIT'"
+              [class.fox-input--editable]="mode() === 'EDIT'"
+            />
           </div>
         </div>
 
-        <!-- Fila de Banderas Checkbox: Deprecia y Actualiza -->
-        <div class="checkbox-row">
-          <label class="fox-checkbox-label">
-            <span>Deprecia</span>
-            <input
-              type="checkbox"
-              class="fox-checkbox"
-              [checked]="grupo.deprecia"
-              disabled
-            />
-          </label>
-          <label class="fox-checkbox-label">
-            <span>Actualiza</span>
-            <input
-              type="checkbox"
-              class="fox-checkbox"
-              [checked]="grupo.actualiza"
-              disabled
-            />
-          </label>
+        <!-- Columna Derecha: Nombre del Rubro y Observaciones -->
+        <div class="col-right">
+          <div class="form-row">
+            <label class="field-label" for="nombreSelect">Nombre</label>
+            <div class="select-wrapper">
+              <select
+                id="nombreSelect"
+                class="fox-select"
+                [value]="grupoId()"
+                (change)="onNombreSelectChange($any($event.target).value)"
+                [disabled]="mode() !== 'VIEW'"
+              >
+                @for (c of codconts(); track c.id) {
+                  <option [value]="c.id">{{ c.descripcion }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row form-row--obs">
+            <label class="field-label" for="obsTextarea">Observaciones</label>
+            <textarea
+              id="obsTextarea"
+              class="fox-textarea"
+              rows="3"
+              [ngModel]="observaciones()"
+              (ngModelChange)="observaciones.set($event)"
+              [readonly]="mode() !== 'EDIT'"
+              [class.fox-textarea--editable]="mode() === 'EDIT'"
+              placeholder=""
+            ></textarea>
+          </div>
         </div>
-      }
+      </div>
+
+      <!-- Fila de Banderas Checkbox: Deprecia y Actualiza (SIEMPRE VISIBLE) -->
+      <div class="checkbox-row">
+        <label class="fox-checkbox-label" [class.fox-checkbox-label--active]="mode() === 'EDIT'">
+          <span>Deprecia</span>
+          <input
+            type="checkbox"
+            class="fox-checkbox"
+            [ngModel]="deprecia()"
+            (ngModelChange)="deprecia.set($event)"
+            [disabled]="mode() !== 'EDIT'"
+          />
+        </label>
+        <label class="fox-checkbox-label" [class.fox-checkbox-label--active]="mode() === 'EDIT'">
+          <span>Actualiza</span>
+          <input
+            type="checkbox"
+            class="fox-checkbox"
+            [ngModel]="actualiza()"
+            (ngModelChange)="actualiza.set($event)"
+            [disabled]="mode() !== 'EDIT'"
+          />
+        </label>
+      </div>
 
       <!-- Grilla de Auxiliares (Subtabla con aspecto de Visual FoxPro) -->
       <div class="subtable-container">
@@ -191,7 +199,7 @@
         <button
           type="button"
           class="vsiaf-btn"
-          [disabled]="mode() !== 'VIEW' || !selectedAuxiliar()"
+          [disabled]="mode() !== 'VIEW' || !selectedCodcont()"
           (click)="onModificar()"
         >
           Modificar
@@ -199,7 +207,7 @@
 
         <button
           type="button"
-          class="vsiaf-btn vsiaf-btn--save"
+          class="vsiaf-btn"
           [disabled]="mode() === 'VIEW' || loading()"
           (click)="onGuardar()"
         >
@@ -227,7 +235,6 @@
         <button
           type="button"
           class="vsiaf-btn"
-          [disabled]="mode() !== 'VIEW'"
           (click)="onSalir()"
         >
           Salir
