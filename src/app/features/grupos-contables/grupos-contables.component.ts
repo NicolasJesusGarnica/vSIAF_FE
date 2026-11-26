@@ -188,6 +188,15 @@ export class GruposContablesComponent implements OnInit {
     this.selectedAuxiliar.set(aux);
   }
 
+  toggleFlag(flag: 'deprecia' | 'actualiza'): void {
+    if (this.mode() !== 'EDIT') return;
+    if (flag === 'deprecia') {
+      this.deprecia.update((v) => !v);
+    } else {
+      this.actualiza.update((v) => !v);
+    }
+  }
+
   onNuevo(): void {
     this.dropdownOpen.set(false);
     // En modo NUEVO se agrega un nuevo auxiliar al grupo actual

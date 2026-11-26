@@ -115,26 +115,45 @@
 
       <!-- Fila de Banderas Checkbox: Deprecia y Actualiza (SIEMPRE VISIBLE) -->
       <div class="checkbox-row">
-        <label class="fox-checkbox-label" [class.fox-checkbox-label--active]="mode() === 'EDIT'">
+        <div
+          class="fox-checkbox-label"
+          [class.fox-checkbox-label--active]="mode() === 'EDIT'"
+          role="checkbox"
+          [attr.aria-checked]="deprecia()"
+          [attr.aria-readonly]="mode() !== 'EDIT'"
+          tabindex="0"
+          (click)="toggleFlag('deprecia')"
+          (keydown.space)="$event.preventDefault(); toggleFlag('deprecia')"
+        >
           <span>Deprecia</span>
-          <input
-            type="checkbox"
-            class="fox-checkbox"
-            [ngModel]="deprecia()"
-            (ngModelChange)="deprecia.set($event)"
-            [disabled]="mode() !== 'EDIT'"
-          />
-        </label>
-        <label class="fox-checkbox-label" [class.fox-checkbox-label--active]="mode() === 'EDIT'">
+          <span class="fox-check-box" [class.fox-check-box--checked]="deprecia()">
+            @if (deprecia()) {
+              <svg width="9" height="8" viewBox="0 0 9 8" fill="none" aria-hidden="true">
+                <path d="M1.5 4L3.5 6L7.5 1.8" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            }
+          </span>
+        </div>
+
+        <div
+          class="fox-checkbox-label"
+          [class.fox-checkbox-label--active]="mode() === 'EDIT'"
+          role="checkbox"
+          [attr.aria-checked]="actualiza()"
+          [attr.aria-readonly]="mode() !== 'EDIT'"
+          tabindex="0"
+          (click)="toggleFlag('actualiza')"
+          (keydown.space)="$event.preventDefault(); toggleFlag('actualiza')"
+        >
           <span>Actualiza</span>
-          <input
-            type="checkbox"
-            class="fox-checkbox"
-            [ngModel]="actualiza()"
-            (ngModelChange)="actualiza.set($event)"
-            [disabled]="mode() !== 'EDIT'"
-          />
-        </label>
+          <span class="fox-check-box" [class.fox-check-box--checked]="actualiza()">
+            @if (actualiza()) {
+              <svg width="9" height="8" viewBox="0 0 9 8" fill="none" aria-hidden="true">
+                <path d="M1.5 4L3.5 6L7.5 1.8" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            }
+          </span>
+        </div>
       </div>
 
       <!-- Grilla de Auxiliares (Subtabla con aspecto de Visual FoxPro) -->
