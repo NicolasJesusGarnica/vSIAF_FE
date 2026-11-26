@@ -2,5 +2,5 @@ import { InjectionToken } from '@angular/core';
 
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   providedIn: 'root',
-  factory: () => '/api',
+  factory: () => 'https://garnica-nicolas-vsiaf-fzq4.onrender.com/api',
 });

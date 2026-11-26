@@ -1,0 +1,238 @@
+<div class="window-overlay">
+  <div class="vsiaf-window">
+    <!-- Barra de título clásica de ventana -->
+    <div class="window-titlebar">
+      <span>GRUPOS CONTABLES</span>
+    </div>
+
+    <!-- Encabezado con banner azul degradado -->
+    <div class="window-header">
+      <div class="header-unit-info">
+        <span class="unit-label">UNIDAD: UATF</span>
+        <span class="unit-name">UNIVERSIDAD AUTONOMA TOMAS FRIAS</span>
+      </div>
+      <div class="header-main-title">
+        <span>GRUPO CONTABLE</span>
+      </div>
+    </div>
+
+    <!-- Cuerpo del formulario -->
+    <div class="window-body">
+      @if (selectedCodcont(); as grupo) {
+        <div class="top-form-grid">
+          <!-- Columna Izquierda: Grupo y Vida Útil -->
+          <div class="col-left">
+            <div class="form-row">
+              <label class="field-label" for="grupoInput">Grupo</label>
+              <input
+                id="grupoInput"
+                type="text"
+                class="fox-input fox-input--num"
+                [value]="grupo.id"
+                readonly
+              />
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="vidaUtilInput">Vida Util</label>
+              <input
+                id="vidaUtilInput"
+                type="text"
+                class="fox-input fox-input--num"
+                [value]="grupo.vidaUtilAnios"
+                readonly
+              />
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Nombre del Rubro y Observaciones -->
+          <div class="col-right">
+            <div class="form-row">
+              <label class="field-label" for="nombreSelect">Nombre</label>
+              <div class="select-wrapper">
+                <select
+                  id="nombreSelect"
+                  class="fox-select"
+                  [value]="grupo.id"
+                  (change)="onGrupoChange($any($event.target).value)"
+                  [disabled]="mode() !== 'VIEW'"
+                >
+                  @for (c of codconts(); track c.id) {
+                    <option [value]="c.id">{{ c.descripcion }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="field-label" for="obsTextarea">Observaciones</label>
+              <textarea
+                id="obsTextarea"
+                class="fox-textarea"
+                rows="3"
+                [value]="grupo.observaciones || ''"
+                readonly
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila de Banderas Checkbox: Deprecia y Actualiza -->
+        <div class="checkbox-row">
+          <label class="fox-checkbox-label">
+            <span>Deprecia</span>
+            <input
+              type="checkbox"
+              class="fox-checkbox"
+              [checked]="grupo.deprecia"
+              disabled
+            />
+          </label>
+          <label class="fox-checkbox-label">
+            <span>Actualiza</span>
+            <input
+              type="checkbox"
+              class="fox-checkbox"
+              [checked]="grupo.actualiza"
+              disabled
+            />
+          </label>
+        </div>
+      }
+
+      <!-- Grilla de Auxiliares (Subtabla con aspecto de Visual FoxPro) -->
+      <div class="subtable-container">
+        <div class="table-header-row">
+          <div class="th-col th-col--code">CODIGO</div>
+          <div class="th-col th-col--name">NOMBRE AUXILIAR</div>
+        </div>
+
+        <div class="table-body-scroll">
+          <table class="fox-grid-table">
+            <tbody>
+              @for (aux of auxiliares(); track aux.id || aux.codigo) {
+                <tr
+                  class="grid-row"
+                  [class.selected]="selectedAuxiliar()?.id === aux.id && mode() === 'VIEW'"
+                  [class.editing]="selectedAuxiliar()?.id === aux.id && mode() === 'EDIT'"
+                  (click)="selectAuxiliar(aux)"
+                >
+                  <td class="td-col td-col--code">
+                    {{ aux.codigo }}
+                  </td>
+                  <td class="td-col td-col--name">
+                    @if (selectedAuxiliar()?.id === aux.id && mode() === 'EDIT') {
+                      <input
+                        type="text"
+                        class="cell-edit-input"
+                        [ngModel]="editNombre()"
+                        (ngModelChange)="editNombre.set($event)"
+                        (keydown.enter)="onGuardar()"
+                        (keydown.escape)="onDeshacer()"
+                        autofocus
+                      />
+                    } @else {
+                      {{ aux.nombre }}
+                    }
+                  </td>
+                </tr>
+              }
+
+              <!-- Fila editable cuando se pulsa "Nuevo" -->
+              @if (mode() === 'NEW') {
+                <tr class="grid-row row--new">
+                  <td class="td-col td-col--code">
+                    <strong>{{ editCodigo() }}</strong>
+                  </td>
+                  <td class="td-col td-col--name">
+                    <input
+                      type="text"
+                      class="cell-edit-input"
+                      placeholder="ESCRIBA EL NOMBRE DEL AUXILIAR..."
+                      [ngModel]="editNombre()"
+                      (ngModelChange)="editNombre.set($event)"
+                      (keydown.enter)="onGuardar()"
+                      (keydown.escape)="onDeshacer()"
+                      autofocus
+                    />
+                  </td>
+                </tr>
+              }
+
+              <!-- Filas vacías para completar el aspecto de grilla FoxPro -->
+              @for (empty of [1, 2, 3, 4, 5, 6, 7]; track empty) {
+                <tr class="grid-row row--empty">
+                  <td class="td-col td-col--code">&nbsp;</td>
+                  <td class="td-col td-col--name">&nbsp;</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mensaje de estado informativo -->
+      @if (statusMessage(); as msg) {
+        <div class="status-banner">
+          {{ msg }}
+        </div>
+      }
+
+      <!-- Botonera de acciones inferior -->
+      <div class="window-actions">
+        <button
+          type="button"
+          class="vsiaf-btn"
+          [disabled]="mode() !== 'VIEW'"
+          (click)="onNuevo()"
+        >
+          Nuevo
+        </button>
+
+        <button
+          type="button"
+          class="vsiaf-btn"
+          [disabled]="mode() !== 'VIEW' || !selectedAuxiliar()"
+          (click)="onModificar()"
+        >
+          Modificar
+        </button>
+
+        <button
+          type="button"
+          class="vsiaf-btn vsiaf-btn--save"
+          [disabled]="mode() === 'VIEW' || loading()"
+          (click)="onGuardar()"
+        >
+          Guardar
+        </button>
+
+        <button
+          type="button"
+          class="vsiaf-btn"
+          [disabled]="mode() !== 'VIEW' || !selectedAuxiliar() || loading()"
+          (click)="onEliminar()"
+        >
+          Eliminar
+        </button>
+
+        <button
+          type="button"
+          class="vsiaf-btn"
+          [disabled]="mode() === 'VIEW'"
+          (click)="onDeshacer()"
+        >
+          Deshacer
+        </button>
+
+        <button
+          type="button"
+          class="vsiaf-btn"
+          [disabled]="mode() !== 'VIEW'"
+          (click)="onSalir()"
+        >
+          Salir
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

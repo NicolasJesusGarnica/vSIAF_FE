@@ -39,7 +39,7 @@ export class Layout {
 
   protected readonly headerBackground = `url('assets/images/barravsiaf.jpg')`;
 
-  protected readonly background =`url('assets/images/themes/${
+  protected readonly background = `url('assets/images/themes/${
     Layout.THEMES[Math.floor(Math.random() * Layout.THEMES.length)]
   }')`;
 
@@ -55,6 +55,14 @@ export class Layout {
     { label: 'Localizacion BD', mnemonic: 0 },
   ];
 
+  constructor() {
+    this.router.events.subscribe(() => {
+      if (this.router.url.includes('grupos-contables')) {
+        this.active.set('Grupos y Auxiliares');
+      }
+    });
+  }
+
   protected toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);
   }
@@ -66,6 +74,11 @@ export class Layout {
     }
     this.active.set(item.label);
     this.sidebarOpen.set(false);
+    if (item.label === 'Grupos y Auxiliares') {
+      this.router.navigate(['/home/grupos-contables']);
+    } else {
+      this.router.navigate(['/home']);
+    }
   }
 
   protected logout(): void {
