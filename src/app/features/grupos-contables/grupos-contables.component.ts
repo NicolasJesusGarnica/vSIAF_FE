@@ -24,6 +24,7 @@ export class GruposContablesComponent implements OnInit {
   protected readonly codconts = signal<Codcont[]>([]);
   protected readonly selectedCodcont = signal<Codcont | null>(null);
   protected readonly dropdownOpen = signal<boolean>(false);
+  protected readonly barraBackground = `url('assets/images/barra.jpg')`;
 
   // Campos principales del Grupo Contable (editables en modo EDIT)
   protected readonly grupoId = signal<number>(1);

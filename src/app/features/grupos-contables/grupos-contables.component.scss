@@ -20,62 +20,60 @@
 /* ---------- Marco Principal de la Ventana VSIAF ---------- */
 .vsiaf-window {
   width: 100%;
-  background: #e1ebf6;
-  border: 2px outset #ffffff;
-  box-shadow: 2px 2px 8px rgba(0, 20, 50, 0.45);
+  background: #f0f0f0;
+  border: 1px solid #96a4b5;
+  box-shadow: 2px 2px 8px rgba(0, 20, 50, 0.35);
   display: flex;
   flex-direction: column;
 }
 
 /* Barra de título clásica */
 .window-titlebar {
-  background: #b1c8e2;
+  background: linear-gradient(to right, #9dbce2 0%, #bfd6ef 60%, #cfe1f4 100%);
   padding: 3px 6px;
   font-size: 11px;
-  font-weight: bold;
-  color: #122842;
-  border-bottom: 1px solid #8ba4c4;
+  font-weight: normal;
+  color: #000000;
+  border-bottom: 1px solid #8ea8c7;
   user-select: none;
 }
 
-/* Encabezado con banner degradado */
+/* Encabezado con imagen barra.jpg de VSIAF */
 .window-header {
-  background: linear-gradient(to bottom, #13528b 0%, #0a3359 100%);
-  padding: 4px 10px 6px;
-  border-bottom: 1px solid #041c33;
+  background-color: #164f85;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  padding: 3px 6px 6px;
 }
 
 .header-unit-info {
   display: flex;
-  gap: 12px;
+  gap: 28px;
   font-size: 11px;
-  font-weight: bold;
-  color: #d8ecff;
-  letter-spacing: 0.3px;
+  font-weight: normal;
+  color: #ffffff;
+  letter-spacing: 0.2px;
 }
 
 .unit-label {
-  color: #92c9ff;
+  font-weight: bold;
+  color: #ffffff;
 }
 
 .header-main-title {
-  margin-top: 4px;
+  margin-top: 3px;
   text-align: center;
-  background: linear-gradient(to bottom, #093763 0%, #031e38 100%);
-  border: 1px solid #366f9e;
-  border-radius: 2px;
-  padding: 3px 0;
   color: #ffffff;
   font-size: 13px;
   font-weight: bold;
-  letter-spacing: 0.8px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  letter-spacing: 0.4px;
 }
 
 /* ---------- Cuerpo del Formulario ---------- */
 .window-body {
   padding: 10px 14px 12px;
-  background: #e3edf8;
+  background: #f0f0f0;
 }
 
 .top-form-grid {
