@@ -120,6 +120,7 @@
   box-sizing: border-box;
   border: 2px inset #97aabf;
   background: #ffffe6;
+  outline: none;
 }
 
 .fox-input {
@@ -133,10 +134,14 @@
   text-align: right;
 }
 
-.fox-input--editable,
-.fox-textarea--editable {
-  background: #fff !important;
-  border-color: #005bb7 !important;
+.fox-input--name {
+  width: 100%;
+  height: 22px;
+  background: #fff;
+  border-color: #005bb7;
+  font-weight: normal;
+  text-transform: uppercase;
+  outline: none;
 }
 
 .select-wrapper {
@@ -256,10 +261,6 @@
   font-size: 11px;
   cursor: default;
   user-select: none;
-}
-
-.fox-checkbox-label--active {
-  cursor: pointer;
 }
 
 .fox-check-box {

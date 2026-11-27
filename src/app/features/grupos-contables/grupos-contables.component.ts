@@ -188,15 +188,6 @@ export class GruposContablesComponent implements OnInit {
     this.selectedAuxiliar.set(aux);
   }
 
-  toggleFlag(flag: 'deprecia' | 'actualiza'): void {
-    if (this.mode() !== 'EDIT') return;
-    if (flag === 'deprecia') {
-      this.deprecia.update((v) => !v);
-    } else {
-      this.actualiza.update((v) => !v);
-    }
-  }
-
   onNuevo(): void {
     this.dropdownOpen.set(false);
     this.loading.set(false);
@@ -260,52 +251,61 @@ export class GruposContablesComponent implements OnInit {
         },
       });
     } else if (this.mode() === 'EDIT') {
-      // Guardar cambios del Grupo Contable (Vida Útil, Observaciones, Deprecia, Actualiza)
-      const codcontModificado: Codcont = {
-        ...grupo,
-        vidaUtilAnios: this.vidaUtil(),
-        observaciones: this.observaciones().trim() || null,
-        deprecia: this.deprecia(),
-        actualiza: this.actualiza(),
+      // En VSIAF al modificar solo se permite cambiar el Nombre del grupo y/o el Auxiliar
+      const nuevoNombreGrupo = this.nombre().trim().toUpperCase();
+      if (!nuevoNombreGrupo) {
+        alert('Debe ingresar el nombre del grupo contable.');
+        return;
+      }
+
+      const aux = this.selectedAuxiliar();
+      const nuevoNombreAux = this.editNombre().trim().toUpperCase();
+
+      const finalizarAuxiliar = () => {
+        if (aux && aux.id && nuevoNombreAux && nuevoNombreAux !== aux.nombre) {
+          const auxModificado: Auxiliar = {
+            ...aux,
+            nombre: nuevoNombreAux,
+          };
+          this.service.updateAuxiliar(aux.id, auxModificado).subscribe({
+            next: (updatedAux) => {
+              this.loading.set(false);
+              this.mode.set('VIEW');
+              this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
+              this.selectedAuxiliar.set(updatedAux);
+            },
+            error: () => {
+              this.loading.set(false);
+              this.mode.set('VIEW');
+              this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
+            },
+          });
+        } else {
+          this.loading.set(false);
+          this.mode.set('VIEW');
+        }
       };
 
       this.loading.set(true);
-      this.service.updateCodcont(grupo.id, codcontModificado).subscribe({
-        next: (updatedCodcont) => {
-          this.selectedCodcont.set(updatedCodcont);
-
-          // Si también se estaba editando un auxiliar existente
-          const aux = this.selectedAuxiliar();
-          const nuevoNombreAux = this.editNombre().trim().toUpperCase();
-
-          if (aux && aux.id && nuevoNombreAux && nuevoNombreAux !== aux.nombre) {
-            const auxModificado: Auxiliar = {
-              ...aux,
-              nombre: nuevoNombreAux,
-            };
-            this.service.updateAuxiliar(aux.id, auxModificado).subscribe({
-              next: (updatedAux) => {
-                this.loading.set(false);
-                this.mode.set('VIEW');
-                this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
-                this.selectedAuxiliar.set(updatedAux);
-              },
-              error: () => {
-                this.loading.set(false);
-                this.mode.set('VIEW');
-                this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
-              },
-            });
-          } else {
+      if (nuevoNombreGrupo !== grupo.descripcion) {
+        const codcontModificado: Codcont = {
+          ...grupo,
+          descripcion: nuevoNombreGrupo,
+        };
+        this.service.updateCodcont(grupo.id, codcontModificado).subscribe({
+          next: (updatedCodcont) => {
+            this.selectedCodcont.set(updatedCodcont);
+            this.codconts.set(this.service.getLocalCodconts());
+            finalizarAuxiliar();
+          },
+          error: (err) => {
             this.loading.set(false);
-            this.mode.set('VIEW');
-          }
-        },
-        error: (err) => {
-          this.loading.set(false);
-          alert('Error al guardar cambios: ' + (err.error?.message || err.message));
-        },
-      });
+            alert('Error al guardar cambios: ' + (err.error?.message || err.message));
+          },
+        });
+      } else {
+        finalizarAuxiliar();
+      }
     }
   }
 

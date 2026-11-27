@@ -38,12 +38,10 @@
             <label class="field-label" for="vidaUtilInput">Vida Util</label>
             <input
               id="vidaUtilInput"
-              type="number"
+              type="text"
               class="fox-input fox-input--num"
-              [ngModel]="vidaUtil()"
-              (ngModelChange)="vidaUtil.set($event)"
-              [readonly]="mode() !== 'EDIT'"
-              [class.fox-input--editable]="mode() === 'EDIT'"
+              [value]="vidaUtil()"
+              readonly
             />
           </div>
         </div>
@@ -53,46 +51,58 @@
           <div class="form-row">
             <label class="field-label" for="nombreCombo">Nombre</label>
             <div class="select-wrapper" #comboboxWrapper>
-              <div
-                id="nombreCombo"
-                class="fox-combobox"
-                [class.fox-combobox--open]="dropdownOpen()"
-                [class.fox-combobox--disabled]="mode() !== 'VIEW'"
-                tabindex="0"
-                (click)="toggleDropdown()"
-                (keydown)="onComboKeydown($event)"
-              >
-                <div class="fox-combobox__value">
-                  {{ nombre() }}
-                </div>
-                <button
-                  type="button"
-                  class="fox-combobox__arrow"
-                  tabindex="-1"
-                  [disabled]="mode() !== 'VIEW'"
-                  aria-label="Desplegar grupos contables"
+              @if (mode() === 'EDIT') {
+                <input
+                  id="nombreCombo"
+                  type="text"
+                  class="fox-input fox-input--name"
+                  [ngModel]="nombre()"
+                  (ngModelChange)="nombre.set($event)"
+                  (keydown.enter)="onGuardar()"
+                  (keydown.escape)="onDeshacer()"
+                />
+              } @else {
+                <div
+                  id="nombreCombo"
+                  class="fox-combobox"
+                  [class.fox-combobox--open]="dropdownOpen()"
+                  [class.fox-combobox--disabled]="mode() !== 'VIEW'"
+                  tabindex="0"
+                  (click)="toggleDropdown()"
+                  (keydown)="onComboKeydown($event)"
                 >
-                  <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true">
-                    <path d="M1 1L4.5 4.5L8 1" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </button>
-              </div>
-
-              @if (dropdownOpen()) {
-                <div class="fox-combobox__list" #dropdownList role="listbox">
-                  @for (c of codconts(); track c.id) {
-                    <div
-                      class="fox-combobox__item"
-                      [class.fox-combobox__item--selected]="c.id === grupoId()"
-                      [attr.data-id]="c.id"
-                      role="option"
-                      [attr.aria-selected]="c.id === grupoId()"
-                      (click)="selectGrupoFromDropdown(c, $event)"
-                    >
-                      {{ c.descripcion }}
-                    </div>
-                  }
+                  <div class="fox-combobox__value">
+                    {{ nombre() }}
+                  </div>
+                  <button
+                    type="button"
+                    class="fox-combobox__arrow"
+                    tabindex="-1"
+                    [disabled]="mode() !== 'VIEW'"
+                    aria-label="Desplegar grupos contables"
+                  >
+                    <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true">
+                      <path d="M1 1L4.5 4.5L8 1" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
                 </div>
+
+                @if (dropdownOpen()) {
+                  <div class="fox-combobox__list" #dropdownList role="listbox">
+                    @for (c of codconts(); track c.id) {
+                      <div
+                        class="fox-combobox__item"
+                        [class.fox-combobox__item--selected]="c.id === grupoId()"
+                        [attr.data-id]="c.id"
+                        role="option"
+                        [attr.aria-selected]="c.id === grupoId()"
+                        (click)="selectGrupoFromDropdown(c, $event)"
+                      >
+                        {{ c.descripcion }}
+                      </div>
+                    }
+                  </div>
+                }
               }
             </div>
           </div>
@@ -103,27 +113,20 @@
               id="obsTextarea"
               class="fox-textarea"
               rows="3"
-              [ngModel]="observaciones()"
-              (ngModelChange)="observaciones.set($event)"
-              [readonly]="mode() !== 'EDIT'"
-              [class.fox-textarea--editable]="mode() === 'EDIT'"
-              placeholder=""
+              [value]="observaciones()"
+              readonly
             ></textarea>
           </div>
         </div>
       </div>
 
-      <!-- Fila de Banderas Checkbox: Deprecia y Actualiza (SIEMPRE VISIBLE) -->
+      <!-- Fila de Banderas Checkbox: Deprecia y Actualiza (SIEMPRE SOLO LECTURA) -->
       <div class="checkbox-row">
         <div
           class="fox-checkbox-label"
-          [class.fox-checkbox-label--active]="mode() === 'EDIT'"
           role="checkbox"
           [attr.aria-checked]="deprecia()"
-          [attr.aria-readonly]="mode() !== 'EDIT'"
-          tabindex="0"
-          (click)="toggleFlag('deprecia')"
-          (keydown.space)="$event.preventDefault(); toggleFlag('deprecia')"
+          aria-readonly="true"
         >
           <span>Deprecia</span>
           <span class="fox-check-box" [class.fox-check-box--checked]="deprecia()">
@@ -137,13 +140,9 @@
 
         <div
           class="fox-checkbox-label"
-          [class.fox-checkbox-label--active]="mode() === 'EDIT'"
           role="checkbox"
           [attr.aria-checked]="actualiza()"
-          [attr.aria-readonly]="mode() !== 'EDIT'"
-          tabindex="0"
-          (click)="toggleFlag('actualiza')"
-          (keydown.space)="$event.preventDefault(); toggleFlag('actualiza')"
+          aria-readonly="true"
         >
           <span>Actualiza</span>
           <span class="fox-check-box" [class.fox-check-box--checked]="actualiza()">
