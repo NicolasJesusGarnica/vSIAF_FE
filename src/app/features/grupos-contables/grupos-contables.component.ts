@@ -21,12 +21,20 @@ export class GruposContablesComponent implements OnInit {
   @ViewChild('comboboxWrapper') comboboxWrapper?: ElementRef<HTMLElement>;
   @ViewChild('dropdownList') dropdownList?: ElementRef<HTMLElement>;
   @ViewChild('auxInput') auxInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('vsiafWindow') vsiafWindow?: ElementRef<HTMLElement>;
 
   // Catálogo completo de grupos contables
   protected readonly codconts = signal<Codcont[]>([]);
   protected readonly selectedCodcont = signal<Codcont | null>(null);
   protected readonly dropdownOpen = signal<boolean>(false);
   protected readonly barraBackground = `url('assets/images/barra.jpg')`;
+
+  // Posición arrastrable de la ventana
+  protected readonly posX = signal<number>(0);
+  protected readonly posY = signal<number>(0);
+  private dragging = false;
+  private dragStartX = 0;
+  private dragStartY = 0;
 
   // Campos principales del Grupo Contable (editables en modo EDIT)
   protected readonly grupoId = signal<number>(1);
@@ -96,6 +104,41 @@ export class GruposContablesComponent implements OnInit {
     if (this.comboboxWrapper && target && !this.comboboxWrapper.nativeElement.contains(target)) {
       this.dropdownOpen.set(false);
     }
+  }
+
+  startDrag(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    this.dragging = true;
+    this.dragStartX = event.clientX - this.posX();
+    this.dragStartY = event.clientY - this.posY();
+  }
+
+  @HostListener('window:pointermove', ['$event'])
+  onWindowPointerMove(event: PointerEvent): void {
+    if (!this.dragging) return;
+    let nextX = event.clientX - this.dragStartX;
+    let nextY = event.clientY - this.dragStartY;
+
+    const hostEl = this.vsiafWindow?.nativeElement.parentElement?.parentElement;
+    if (hostEl) {
+      const hostRect = hostEl.getBoundingClientRect();
+      const winRect = this.vsiafWindow!.nativeElement.getBoundingClientRect();
+      const maxX = Math.max(0, (hostRect.width + winRect.width) / 2 - 120);
+      const minY = -Math.max(0, (hostRect.height - winRect.height) / 2);
+      const maxY = Math.max(0, (hostRect.height - winRect.height) / 2 + winRect.height - 40);
+      nextX = Math.max(-maxX, Math.min(maxX, nextX));
+      nextY = Math.max(minY, Math.min(maxY, nextY));
+    }
+
+    this.posX.set(nextX);
+    this.posY.set(nextY);
+  }
+
+  @HostListener('window:pointerup')
+  @HostListener('window:pointercancel')
+  stopDrag(): void {
+    this.dragging = false;
   }
 
   toggleDropdown(): void {

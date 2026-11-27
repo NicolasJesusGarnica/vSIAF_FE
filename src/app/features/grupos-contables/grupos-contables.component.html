@@ -1,7 +1,11 @@
 <div class="window-overlay">
-  <div class="vsiaf-window">
-    <!-- Barra de título clásica de ventana Visual FoxPro -->
-    <div class="window-titlebar">
+  <div
+    #vsiafWindow
+    class="vsiaf-window"
+    [style.transform]="'translate3d(' + posX() + 'px, ' + posY() + 'px, 0)'"
+  >
+    <!-- Barra de título clásica de ventana Visual FoxPro (arrastrable) -->
+    <div class="window-titlebar" (pointerdown)="startDrag($event)">
       <span>GRUPOS CONTABLES</span>
     </div>
 
