@@ -283,4 +283,13 @@
       </div>
     </div>
   </div>
+
+  <!-- Ventana modal ATENCION idéntica a VSIAF -->
+  @if (confirmDeleteAux(); as auxToDelete) {
+    <app-atencion-dialog
+      [message]="'¿Desea borrar este registro:     ' + auxToDelete.codigo + ':' + auxToDelete.nombre + '?'"
+      (confirm)="confirmarEliminar()"
+      (cancel)="cancelarEliminar()"
+    />
+  }
 </div>

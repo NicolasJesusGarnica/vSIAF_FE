@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auxiliar } from '@core/models/auxiliar.model';
 import { Codcont } from '@core/models/codcont.model';
+import { AtencionDialogComponent } from './components/atencion-dialog.component';
 import { GruposContablesService } from './services/grupos-contables.service';
 
 @Component({
   selector: 'app-grupos-contables',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AtencionDialogComponent],
   templateUrl: './grupos-contables.component.html',
   styleUrl: './grupos-contables.component.scss',
 })
@@ -46,6 +47,7 @@ export class GruposContablesComponent implements OnInit {
   protected readonly editCodigo = signal<string>('');
   protected readonly editNombre = signal<string>('');
   protected readonly loading = signal<boolean>(false);
+  protected readonly confirmDeleteAux = signal<Auxiliar | null>(null);
 
   constructor() {
     // Inicialización inmediata síncrona con el catálogo local para evitar cualquier pantalla vacía
@@ -320,16 +322,19 @@ export class GruposContablesComponent implements OnInit {
 
   onEliminar(): void {
     const aux = this.selectedAuxiliar();
-    if (!aux || !aux.id) {
-      alert('Seleccione un auxiliar de la tabla para eliminar.');
-      return;
-    }
+    if (!aux || !aux.id) return;
+    this.confirmDeleteAux.set(aux);
+  }
 
-    const conf = confirm(`¿Está seguro de eliminar el auxiliar "${aux.nombre}"?`);
-    if (!conf) return;
+  cancelarEliminar(): void {
+    this.confirmDeleteAux.set(null);
+  }
 
+  confirmarEliminar(): void {
+    const aux = this.confirmDeleteAux();
     const grupo = this.selectedCodcont();
-    if (!grupo) return;
+    this.confirmDeleteAux.set(null);
+    if (!aux || !aux.id || !grupo) return;
 
     this.loading.set(true);
     this.service.deleteAuxiliar(aux.id).subscribe({
