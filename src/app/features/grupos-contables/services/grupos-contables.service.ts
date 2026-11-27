@@ -73,7 +73,7 @@ export class GruposContablesService {
 
   getCodconts(): Observable<Codcont[]> {
     return this.http.get<Codcont[]>(`${this.baseUrl}/codcont`).pipe(
-      timeout(5000),
+      timeout(45000),
       tap((data) => {
         if (data && data.length > 0) {
           this.localCodconts = data;
@@ -85,7 +85,7 @@ export class GruposContablesService {
 
   updateCodcont(id: number, codcont: Codcont): Observable<Codcont> {
     return this.http.put<Codcont>(`${this.baseUrl}/codcont/${id}`, codcont).pipe(
-      timeout(5000),
+      timeout(25000),
       tap((updated) => {
         const idx = this.localCodconts.findIndex(c => c.id === id);
         if (idx !== -1) {
@@ -105,7 +105,7 @@ export class GruposContablesService {
 
   getAuxiliaresByCodcontId(codcontId: number): Observable<Auxiliar[]> {
     return this.http.get<Auxiliar[]>(`${this.baseUrl}/auxiliares/por-codcont/${codcontId}`).pipe(
-      timeout(5000),
+      timeout(25000),
       map((list) =>
         list.map((a) => ({
           ...a,
@@ -125,7 +125,7 @@ export class GruposContablesService {
 
   createAuxiliar(auxiliar: Auxiliar): Observable<Auxiliar> {
     return this.http.post<Auxiliar>(`${this.baseUrl}/auxiliares`, auxiliar).pipe(
-      timeout(5000),
+      timeout(25000),
       map((created) => ({
         ...created,
         codcontId: created.codcontId ?? auxiliar.codcontId,
@@ -144,7 +144,7 @@ export class GruposContablesService {
 
   updateAuxiliar(id: number, auxiliar: Auxiliar): Observable<Auxiliar> {
     return this.http.put<Auxiliar>(`${this.baseUrl}/auxiliares/${id}`, auxiliar).pipe(
-      timeout(5000),
+      timeout(25000),
       map((updated) => ({
         ...updated,
         codcontId: updated.codcontId ?? auxiliar.codcontId,
@@ -168,7 +168,7 @@ export class GruposContablesService {
 
   deleteAuxiliar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/auxiliares/${id}`).pipe(
-      timeout(5000),
+      timeout(25000),
       tap(() => {
         this.localAuxiliares = this.localAuxiliares.filter((a) => a.id !== id);
       }),
