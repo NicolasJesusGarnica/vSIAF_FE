@@ -19,6 +19,7 @@ export class GruposContablesComponent implements OnInit {
 
   @ViewChild('comboboxWrapper') comboboxWrapper?: ElementRef<HTMLElement>;
   @ViewChild('dropdownList') dropdownList?: ElementRef<HTMLElement>;
+  @ViewChild('auxInput') auxInput?: ElementRef<HTMLInputElement>;
 
   // Catálogo completo de grupos contables
   protected readonly codconts = signal<Codcont[]>([]);
@@ -45,7 +46,6 @@ export class GruposContablesComponent implements OnInit {
   protected readonly editCodigo = signal<string>('');
   protected readonly editNombre = signal<string>('');
   protected readonly loading = signal<boolean>(false);
-  protected readonly statusMessage = signal<string | null>(null);
 
   constructor() {
     // Inicialización inmediata síncrona con el catálogo local para evitar cualquier pantalla vacía
@@ -212,7 +212,7 @@ export class GruposContablesComponent implements OnInit {
     this.editCodigo.set(siguienteCodigo);
     this.editNombre.set('');
     this.mode.set('NEW');
-    this.statusMessage.set('Ingrese el nombre del auxiliar y presione Guardar.');
+    setTimeout(() => this.auxInput?.nativeElement.focus());
   }
 
   onModificar(): void {
@@ -224,7 +224,7 @@ export class GruposContablesComponent implements OnInit {
       this.editCodigo.set(aux.codigo);
       this.editNombre.set(aux.nombre);
     }
-    this.statusMessage.set('Modifique los campos (Vida Útil, Deprecia, Actualiza, Observaciones o Auxiliar) y presione Guardar.');
+    setTimeout(() => this.auxInput?.nativeElement.focus());
   }
 
   onGuardar(): void {
@@ -251,7 +251,6 @@ export class GruposContablesComponent implements OnInit {
           this.mode.set('VIEW');
           this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
           this.selectedAuxiliar.set(created);
-          this.statusMessage.set('Auxiliar agregado exitosamente.');
         },
         error: (err) => {
           this.loading.set(false);
@@ -288,19 +287,16 @@ export class GruposContablesComponent implements OnInit {
                 this.mode.set('VIEW');
                 this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
                 this.selectedAuxiliar.set(updatedAux);
-                this.statusMessage.set('Cambios guardados exitosamente.');
               },
               error: () => {
                 this.loading.set(false);
                 this.mode.set('VIEW');
                 this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
-                this.statusMessage.set('Grupo guardado.');
               },
             });
           } else {
             this.loading.set(false);
             this.mode.set('VIEW');
-            this.statusMessage.set('Cambios guardados exitosamente.');
           }
         },
         error: (err) => {
@@ -320,7 +316,6 @@ export class GruposContablesComponent implements OnInit {
     this.mode.set('VIEW');
     this.editCodigo.set('');
     this.editNombre.set('');
-    this.statusMessage.set(null);
   }
 
   onEliminar(): void {
@@ -343,7 +338,6 @@ export class GruposContablesComponent implements OnInit {
         const restantes = this.service.getLocalAuxiliares(grupo.id);
         this.auxiliares.set(restantes);
         this.selectedAuxiliar.set(restantes.length > 0 ? restantes[0] : null);
-        this.statusMessage.set('Auxiliar eliminado correctamente.');
       },
       error: (err) => {
         this.loading.set(false);

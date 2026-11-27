@@ -179,13 +179,13 @@
                   <td class="td-col td-col--name">
                     @if (selectedAuxiliar()?.id === aux.id && mode() === 'EDIT') {
                       <input
+                        #auxInput
                         type="text"
                         class="cell-edit-input"
                         [ngModel]="editNombre()"
                         (ngModelChange)="editNombre.set($event)"
                         (keydown.enter)="onGuardar()"
                         (keydown.escape)="onDeshacer()"
-                        autofocus
                       />
                     } @else {
                       {{ aux.nombre }}
@@ -198,18 +198,17 @@
               @if (mode() === 'NEW') {
                 <tr class="grid-row row--new">
                   <td class="td-col td-col--code">
-                    <strong>{{ editCodigo() }}</strong>
+                    {{ editCodigo() }}
                   </td>
                   <td class="td-col td-col--name">
                     <input
+                      #auxInput
                       type="text"
                       class="cell-edit-input"
-                      placeholder="ESCRIBA EL NOMBRE DEL AUXILIAR..."
                       [ngModel]="editNombre()"
                       (ngModelChange)="editNombre.set($event)"
                       (keydown.enter)="onGuardar()"
                       (keydown.escape)="onDeshacer()"
-                      autofocus
                     />
                   </td>
                 </tr>
@@ -226,13 +225,6 @@
           </table>
         </div>
       </div>
-
-      <!-- Mensaje de estado informativo -->
-      @if (statusMessage(); as msg) {
-        <div class="status-banner">
-          {{ msg }}
-        </div>
-      }
 
       <!-- Botonera de acciones inferior -->
       <div class="window-actions">
