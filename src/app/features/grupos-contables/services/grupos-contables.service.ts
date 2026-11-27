@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, of, tap } from 'rxjs';
+import { Observable, catchError, map, of, tap, timeout } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api.config';
 import { Codcont } from '@core/models/codcont.model';
 import { Auxiliar } from '@core/models/auxiliar.model';
@@ -73,6 +73,7 @@ export class GruposContablesService {
 
   getCodconts(): Observable<Codcont[]> {
     return this.http.get<Codcont[]>(`${this.baseUrl}/codcont`).pipe(
+      timeout(5000),
       tap((data) => {
         if (data && data.length > 0) {
           this.localCodconts = data;
@@ -84,6 +85,7 @@ export class GruposContablesService {
 
   updateCodcont(id: number, codcont: Codcont): Observable<Codcont> {
     return this.http.put<Codcont>(`${this.baseUrl}/codcont/${id}`, codcont).pipe(
+      timeout(5000),
       tap((updated) => {
         const idx = this.localCodconts.findIndex(c => c.id === id);
         if (idx !== -1) {
@@ -103,15 +105,31 @@ export class GruposContablesService {
 
   getAuxiliaresByCodcontId(codcontId: number): Observable<Auxiliar[]> {
     return this.http.get<Auxiliar[]>(`${this.baseUrl}/auxiliares/por-codcont/${codcontId}`).pipe(
-      catchError(() => {
-        const filtered = this.localAuxiliares.filter((a) => a.codcontId === codcontId);
-        return of(filtered);
-      })
+      timeout(5000),
+      map((list) =>
+        list.map((a) => ({
+          ...a,
+          codcontId: a.codcontId ?? (a as unknown as { codcont?: { id?: number } }).codcont?.id ?? codcontId,
+        }))
+      ),
+      tap((remotos) => {
+        // Sincronizar caché local para este grupo manteniendo consistencia
+        this.localAuxiliares = [
+          ...this.localAuxiliares.filter((a) => a.codcontId !== codcontId),
+          ...remotos,
+        ];
+      }),
+      catchError(() => of(this.getLocalAuxiliares(codcontId)))
     );
   }
 
   createAuxiliar(auxiliar: Auxiliar): Observable<Auxiliar> {
     return this.http.post<Auxiliar>(`${this.baseUrl}/auxiliares`, auxiliar).pipe(
+      timeout(5000),
+      map((created) => ({
+        ...created,
+        codcontId: created.codcontId ?? auxiliar.codcontId,
+      })),
       tap((created) => {
         this.localAuxiliares.push(created);
       }),
@@ -126,6 +144,11 @@ export class GruposContablesService {
 
   updateAuxiliar(id: number, auxiliar: Auxiliar): Observable<Auxiliar> {
     return this.http.put<Auxiliar>(`${this.baseUrl}/auxiliares/${id}`, auxiliar).pipe(
+      timeout(5000),
+      map((updated) => ({
+        ...updated,
+        codcontId: updated.codcontId ?? auxiliar.codcontId,
+      })),
       tap((updated) => {
         const idx = this.localAuxiliares.findIndex((a) => a.id === id);
         if (idx !== -1) {
@@ -145,6 +168,7 @@ export class GruposContablesService {
 
   deleteAuxiliar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/auxiliares/${id}`).pipe(
+      timeout(5000),
       tap(() => {
         this.localAuxiliares = this.localAuxiliares.filter((a) => a.id !== id);
       }),

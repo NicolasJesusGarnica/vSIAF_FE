@@ -61,18 +61,16 @@ export class GruposContablesComponent implements OnInit {
   }
 
   cargarGruposDesdeServidor(): void {
-    this.loading.set(true);
+    // Sincronización silenciosa en segundo plano: NO bloquea Guardar/Eliminar ni sobrescribe ediciones activas
     this.service.getCodconts().subscribe({
       next: (data) => {
-        this.loading.set(false);
-        if (data && data.length > 0) {
+        if (data && data.length > 0 && this.mode() === 'VIEW') {
           this.codconts.set(data);
           const actualId = this.grupoId();
           const actual = data.find((c) => c.id === actualId) || data[0];
           this.aplicarGrupo(actual);
         }
       },
-      error: () => this.loading.set(false),
     });
   }
 
@@ -199,6 +197,7 @@ export class GruposContablesComponent implements OnInit {
 
   onNuevo(): void {
     this.dropdownOpen.set(false);
+    this.loading.set(false);
     // En modo NUEVO se agrega un nuevo auxiliar al grupo actual
     const existentes = this.auxiliares();
     let maxCodigo = 0;
@@ -218,6 +217,7 @@ export class GruposContablesComponent implements OnInit {
 
   onModificar(): void {
     this.dropdownOpen.set(false);
+    this.loading.set(false);
     this.mode.set('EDIT');
     const aux = this.selectedAuxiliar();
     if (aux) {
@@ -249,7 +249,7 @@ export class GruposContablesComponent implements OnInit {
         next: (created) => {
           this.loading.set(false);
           this.mode.set('VIEW');
-          this.cargarAuxiliares(grupo.id);
+          this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
           this.selectedAuxiliar.set(created);
           this.statusMessage.set('Auxiliar agregado exitosamente.');
         },
@@ -286,14 +286,14 @@ export class GruposContablesComponent implements OnInit {
               next: (updatedAux) => {
                 this.loading.set(false);
                 this.mode.set('VIEW');
-                this.cargarAuxiliares(grupo.id);
+                this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
                 this.selectedAuxiliar.set(updatedAux);
                 this.statusMessage.set('Cambios guardados exitosamente.');
               },
               error: () => {
                 this.loading.set(false);
                 this.mode.set('VIEW');
-                this.cargarAuxiliares(grupo.id);
+                this.auxiliares.set(this.service.getLocalAuxiliares(grupo.id));
                 this.statusMessage.set('Grupo guardado.');
               },
             });
@@ -312,6 +312,7 @@ export class GruposContablesComponent implements OnInit {
   }
 
   onDeshacer(): void {
+    this.loading.set(false);
     const grupo = this.selectedCodcont();
     if (grupo) {
       this.aplicarGrupo(grupo);
@@ -339,8 +340,9 @@ export class GruposContablesComponent implements OnInit {
     this.service.deleteAuxiliar(aux.id).subscribe({
       next: () => {
         this.loading.set(false);
-        this.selectedAuxiliar.set(null);
-        this.cargarAuxiliares(grupo.id);
+        const restantes = this.service.getLocalAuxiliares(grupo.id);
+        this.auxiliares.set(restantes);
+        this.selectedAuxiliar.set(restantes.length > 0 ? restantes[0] : null);
         this.statusMessage.set('Auxiliar eliminado correctamente.');
       },
       error: (err) => {
