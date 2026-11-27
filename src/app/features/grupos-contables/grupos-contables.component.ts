@@ -120,13 +120,13 @@ export class GruposContablesComponent implements OnInit {
     let nextX = event.clientX - this.dragStartX;
     let nextY = event.clientY - this.dragStartY;
 
-    const hostEl = this.vsiafWindow?.nativeElement.parentElement?.parentElement;
-    if (hostEl) {
-      const hostRect = hostEl.getBoundingClientRect();
+    const overlayEl = this.vsiafWindow?.nativeElement.parentElement;
+    if (overlayEl) {
+      const overlayRect = overlayEl.getBoundingClientRect();
       const winRect = this.vsiafWindow!.nativeElement.getBoundingClientRect();
-      const maxX = Math.max(0, (hostRect.width + winRect.width) / 2 - 120);
-      const minY = -Math.max(0, (hostRect.height - winRect.height) / 2);
-      const maxY = Math.max(0, (hostRect.height - winRect.height) / 2 + winRect.height - 40);
+      const maxX = Math.max(0, (overlayRect.width + winRect.width) / 2 - 100);
+      const minY = -Math.max(0, (overlayRect.height - winRect.height) / 2);
+      const maxY = Math.max(0, (overlayRect.height - winRect.height) / 2 + winRect.height - 32);
       nextX = Math.max(-maxX, Math.min(maxX, nextX));
       nextY = Math.max(minY, Math.min(maxY, nextY));
     }
