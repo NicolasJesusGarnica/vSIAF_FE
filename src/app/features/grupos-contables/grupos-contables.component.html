@@ -29,9 +29,8 @@
               type="text"
               class="fox-input fox-input--num"
               [value]="grupoId()"
-              (change)="onGrupoIdChange($any($event.target).value)"
-              (keydown.enter)="onGrupoIdChange($any($event.target).value)"
-              [readonly]="mode() !== 'VIEW'"
+              readonly
+              tabindex="-1"
             />
           </div>
           <div class="form-row">
@@ -42,6 +41,7 @@
               class="fox-input fox-input--num"
               [value]="vidaUtil()"
               readonly
+              tabindex="-1"
             />
           </div>
         </div>
@@ -51,58 +51,46 @@
           <div class="form-row">
             <label class="field-label" for="nombreCombo">Nombre</label>
             <div class="select-wrapper" #comboboxWrapper>
-              @if (mode() === 'EDIT') {
-                <input
-                  id="nombreCombo"
-                  type="text"
-                  class="fox-input fox-input--name"
-                  [ngModel]="nombre()"
-                  (ngModelChange)="nombre.set($event)"
-                  (keydown.enter)="onGuardar()"
-                  (keydown.escape)="onDeshacer()"
-                />
-              } @else {
-                <div
-                  id="nombreCombo"
-                  class="fox-combobox"
-                  [class.fox-combobox--open]="dropdownOpen()"
-                  [class.fox-combobox--disabled]="mode() !== 'VIEW'"
-                  tabindex="0"
-                  (click)="toggleDropdown()"
-                  (keydown)="onComboKeydown($event)"
-                >
-                  <div class="fox-combobox__value">
-                    {{ nombre() }}
-                  </div>
-                  <button
-                    type="button"
-                    class="fox-combobox__arrow"
-                    tabindex="-1"
-                    [disabled]="mode() !== 'VIEW'"
-                    aria-label="Desplegar grupos contables"
-                  >
-                    <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true">
-                      <path d="M1 1L4.5 4.5L8 1" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
+              <div
+                id="nombreCombo"
+                class="fox-combobox"
+                [class.fox-combobox--open]="dropdownOpen()"
+                [class.fox-combobox--disabled]="mode() !== 'VIEW'"
+                tabindex="0"
+                (click)="toggleDropdown()"
+                (keydown)="onComboKeydown($event)"
+              >
+                <div class="fox-combobox__value">
+                  {{ nombre() }}
                 </div>
+                <button
+                  type="button"
+                  class="fox-combobox__arrow"
+                  tabindex="-1"
+                  [disabled]="mode() !== 'VIEW'"
+                  aria-label="Desplegar grupos contables"
+                >
+                  <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true">
+                    <path d="M1 1L4.5 4.5L8 1" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
 
-                @if (dropdownOpen()) {
-                  <div class="fox-combobox__list" #dropdownList role="listbox">
-                    @for (c of codconts(); track c.id) {
-                      <div
-                        class="fox-combobox__item"
-                        [class.fox-combobox__item--selected]="c.id === grupoId()"
-                        [attr.data-id]="c.id"
-                        role="option"
-                        [attr.aria-selected]="c.id === grupoId()"
-                        (click)="selectGrupoFromDropdown(c, $event)"
-                      >
-                        {{ c.descripcion }}
-                      </div>
-                    }
-                  </div>
-                }
+              @if (dropdownOpen()) {
+                <div class="fox-combobox__list" #dropdownList role="listbox">
+                  @for (c of codconts(); track c.id) {
+                    <div
+                      class="fox-combobox__item"
+                      [class.fox-combobox__item--selected]="c.id === grupoId()"
+                      [attr.data-id]="c.id"
+                      role="option"
+                      [attr.aria-selected]="c.id === grupoId()"
+                      (click)="selectGrupoFromDropdown(c, $event)"
+                    >
+                      {{ c.descripcion }}
+                    </div>
+                  }
+                </div>
               }
             </div>
           </div>
@@ -115,6 +103,7 @@
               rows="3"
               [value]="observaciones()"
               readonly
+              tabindex="-1"
             ></textarea>
           </div>
         </div>
@@ -239,7 +228,7 @@
         <button
           type="button"
           class="vsiaf-btn"
-          [disabled]="mode() !== 'VIEW' || !selectedCodcont()"
+          [disabled]="mode() !== 'VIEW' || !selectedAuxiliar()"
           (click)="onModificar()"
         >
           Modificar
@@ -283,12 +272,22 @@
     </div>
   </div>
 
-  <!-- Ventana modal ATENCION idéntica a VSIAF -->
+  <!-- Ventana modal ATENCION / VSIAF idéntica a FoxPro -->
   @if (confirmDeleteAux(); as auxToDelete) {
     <app-atencion-dialog
+      title="ATENCION"
+      type="confirm"
       [message]="'¿Desea borrar este registro:     ' + auxToDelete.codigo + ':' + auxToDelete.nombre + '?'"
       (confirm)="confirmarEliminar()"
       (cancel)="cancelarEliminar()"
+    />
+  }
+  @if (alertMessage(); as msg) {
+    <app-atencion-dialog
+      title="VSIAF"
+      type="info"
+      [message]="msg"
+      (cancel)="alertMessage.set(null)"
     />
   }
 </div>

@@ -7,16 +7,20 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild }
     <div class="win-modal-backdrop" (keydown.escape)="cancel.emit()">
       <div class="win-modal" role="alertdialog" aria-modal="true" aria-labelledby="atencionTitle">
         <div class="win-modal__header">
-          <span id="atencionTitle">ATENCION</span>
+          <span id="atencionTitle">{{ title }}</span>
           <button type="button" class="win-modal__close" (click)="cancel.emit()" aria-label="Cerrar">×</button>
         </div>
         <div class="win-modal__body">
-          <span class="win-modal__icon" aria-hidden="true">?</span>
+          <span class="win-modal__icon" aria-hidden="true">{{ type === 'info' ? 'i' : '?' }}</span>
           <span class="win-modal__text">{{ message }}</span>
         </div>
         <div class="win-modal__footer">
-          <button #siBtn type="button" class="win-btn win-btn--primary" (click)="confirm.emit()">Sí</button>
-          <button type="button" class="win-btn" (click)="cancel.emit()">No</button>
+          @if (type === 'info') {
+            <button #siBtn type="button" class="win-btn win-btn--primary" (click)="cancel.emit()">Aceptar</button>
+          } @else {
+            <button #siBtn type="button" class="win-btn win-btn--primary" (click)="confirm.emit()">Sí</button>
+            <button type="button" class="win-btn" (click)="cancel.emit()">No</button>
+          }
         </div>
       </div>
     </div>
@@ -106,7 +110,9 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild }
   `],
 })
 export class AtencionDialogComponent implements OnInit {
+  @Input() title = 'ATENCION';
   @Input() message = '';
+  @Input() type: 'confirm' | 'info' = 'confirm';
   @Output() confirm = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
   @ViewChild('siBtn') siBtn?: ElementRef<HTMLButtonElement>;
