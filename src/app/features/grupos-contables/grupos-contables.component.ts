@@ -276,8 +276,11 @@ export class GruposContablesComponent implements OnInit {
 
     if (this.mode() === 'NEW') {
       const nuevoAux: Auxiliar = {
+        entidad: '143',
+        unidad: 'UATF',
         codigo: this.editCodigo().trim(),
         nombre: nombreAux,
+        usuar: 'admin',
         codcontId: grupo.id,
       };
 

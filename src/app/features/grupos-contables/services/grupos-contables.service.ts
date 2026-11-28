@@ -55,12 +55,12 @@ export class GruposContablesService {
     { id: 40, cuentaContable: '12340', descripcion: 'ACTIVOS MUSEOLOGICOS Y CULTURALES', vidaUtilAnios: 0, coeficienteDepreciacion: 0.0, deprecia: false, actualiza: false, observaciones: null }
   ];
 
-  // Auxiliares precargados exactamente como en el VSIAF original
+  // Auxiliares precargados exactamente como en el VSIAF original (auxiliar.DBF)
   private localAuxiliares: Auxiliar[] = [
-    { id: 1, codigo: '1', nombre: 'CASA DE 50 M', codcontId: 1 },
-    { id: 2, codigo: '2', nombre: 'OFICINA 40 M', codcontId: 1 },
-    { id: 3, codigo: '1', nombre: 'TELEFONO CELULAR J7', codcontId: 5 },
-    { id: 4, codigo: '1', nombre: 'TERRENO DE 70 M2', codcontId: 34 }
+    { id: 1, entidad: '143', unidad: 'UATF', codigo: '1', nombre: 'CASA DE 50 M', observaciones: null, usuar: 'admin', codcontId: 1 },
+    { id: 2, entidad: '143', unidad: 'UATF', codigo: '2', nombre: 'OFICINA 40 M', observaciones: null, usuar: 'admin', codcontId: 1 },
+    { id: 3, entidad: '143', unidad: 'UATF', codigo: '1', nombre: 'TELEFONO CELULAR J7', observaciones: null, usuar: 'admin', codcontId: 5 },
+    { id: 4, entidad: '143', unidad: 'UATF', codigo: '1', nombre: 'TERRENO DE 70 M2', observaciones: null, usuar: 'admin', codcontId: 34 }
   ];
 
   getLocalCodconts(): Codcont[] {
