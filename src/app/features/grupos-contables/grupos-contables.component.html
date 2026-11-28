@@ -175,7 +175,7 @@
                         type="text"
                         class="cell-edit-input"
                         [ngModel]="editNombre()"
-                        (ngModelChange)="editNombre.set($event)"
+                        (ngModelChange)="onAuxNombreChange($event)"
                         (keydown.enter)="onGuardar()"
                         (keydown.escape)="onDeshacer()"
                       />
@@ -198,7 +198,7 @@
                       type="text"
                       class="cell-edit-input"
                       [ngModel]="editNombre()"
-                      (ngModelChange)="editNombre.set($event)"
+                      (ngModelChange)="onAuxNombreChange($event)"
                       (keydown.enter)="onGuardar()"
                       (keydown.escape)="onDeshacer()"
                     />

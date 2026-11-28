@@ -223,6 +223,17 @@ export class GruposContablesComponent implements OnInit {
     this.selectedAuxiliar.set(aux);
   }
 
+  onAuxNombreChange(val: string): void {
+    if (val.length > 50) {
+      this.editNombre.set('');
+      if (this.auxInput?.nativeElement) {
+        this.auxInput.nativeElement.value = '';
+      }
+      return;
+    }
+    this.editNombre.set(val);
+  }
+
   onNuevo(): void {
     this.dropdownOpen.set(false);
     this.loading.set(false);
