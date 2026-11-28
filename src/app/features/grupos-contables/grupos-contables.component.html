@@ -288,8 +288,8 @@
   }
   @if (alertMessage(); as msg) {
     <app-atencion-dialog
-      title="VSIAF"
-      type="info"
+      [title]="alertTitle()"
+      [type]="alertType()"
       [message]="msg"
       (cancel)="alertMessage.set(null)"
     />

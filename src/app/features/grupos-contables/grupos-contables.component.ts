@@ -57,6 +57,8 @@ export class GruposContablesComponent implements OnInit {
   protected readonly loading = signal<boolean>(false);
   protected readonly confirmDeleteAux = signal<Auxiliar | null>(null);
   protected readonly alertMessage = signal<string | null>(null);
+  protected readonly alertTitle = signal<string>('VSIAF');
+  protected readonly alertType = signal<'info' | 'plain'>('info');
 
   constructor() {
     // Inicialización inmediata síncrona con el catálogo local para evitar cualquier pantalla vacía
@@ -258,7 +260,7 @@ export class GruposContablesComponent implements OnInit {
 
     const nombreAux = this.editNombre().trim().toUpperCase();
     if (!nombreAux) {
-      this.alertMessage.set('El nombre de auxiliar no debe estar vacio.');
+      this.mostrarAlerta('El nombre de auxiliar no debe estar vacio.');
       return;
     }
 
@@ -267,7 +269,7 @@ export class GruposContablesComponent implements OnInit {
       (a) => a.nombre.trim().toUpperCase() === nombreAux && a.id !== editandoId,
     );
     if (duplicado) {
-      this.alertMessage.set('Ya se encuentra registrado el auxiliar.');
+      this.mostrarAlerta('Ya se encuentra registrado el auxiliar.');
       if (this.mode() === 'NEW') {
         this.editNombre.set('');
       }
@@ -294,7 +296,7 @@ export class GruposContablesComponent implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
-          this.alertMessage.set('Error al registrar auxiliar: ' + (err.error?.message || err.message));
+          this.mostrarAlerta('Error al registrar auxiliar: ' + (err?.error?.mensaje || err?.error?.message || err.message));
         },
       });
     } else if (this.mode() === 'EDIT') {
@@ -316,7 +318,7 @@ export class GruposContablesComponent implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
-          this.alertMessage.set('Error al modificar auxiliar: ' + (err.error?.message || err.message));
+          this.mostrarAlerta('Error al modificar auxiliar: ' + (err?.error?.mensaje || err?.error?.message || err.message));
         },
       });
     }
@@ -333,10 +335,27 @@ export class GruposContablesComponent implements OnInit {
     this.editNombre.set('');
   }
 
+  private mostrarAlerta(mensaje: string, titulo = 'VSIAF', tipo: 'info' | 'plain' = 'info'): void {
+    this.alertTitle.set(titulo);
+    this.alertType.set(tipo);
+    this.alertMessage.set(mensaje);
+  }
+
   onEliminar(): void {
     const aux = this.selectedAuxiliar();
     if (!aux || !aux.id) return;
-    this.confirmDeleteAux.set(aux);
+
+    this.service.tieneDependencias(aux.id).subscribe((tiene) => {
+      if (tiene) {
+        this.mostrarAlerta(
+          'No se puede Eliminar este Auxiliar por existir Dependencias',
+          'Microsoft Visual FoxPro',
+          'plain',
+        );
+      } else {
+        this.confirmDeleteAux.set(aux);
+      }
+    });
   }
 
   cancelarEliminar(): void {
@@ -359,7 +378,8 @@ export class GruposContablesComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.alertMessage.set('No se pudo eliminar el auxiliar: ' + (err.error?.message || err.message));
+        const msg = err?.error?.mensaje || err?.error?.message || 'No se puede Eliminar este Auxiliar por existir Dependencias';
+        this.mostrarAlerta(msg, 'Microsoft Visual FoxPro', 'plain');
       },
     });
   }

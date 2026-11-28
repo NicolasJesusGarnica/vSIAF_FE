@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, tap, timeout } from 'rxjs';
+import { Observable, catchError, map, of, tap, throwError, timeout } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api.config';
 import { Codcont } from '@core/models/codcont.model';
 import { Auxiliar } from '@core/models/auxiliar.model';
@@ -133,7 +133,8 @@ export class GruposContablesService {
       tap((created) => {
         this.localAuxiliares.push(created);
       }),
-      catchError(() => {
+      catchError((err) => {
+        if (err?.status >= 400) return throwError(() => err);
         const newId = (this.localAuxiliares.length ? Math.max(...this.localAuxiliares.map(a => a.id || 0)) : 0) + 1;
         const created: Auxiliar = { ...auxiliar, id: newId };
         this.localAuxiliares.push(created);
@@ -155,7 +156,8 @@ export class GruposContablesService {
           this.localAuxiliares[idx] = { ...this.localAuxiliares[idx], ...updated };
         }
       }),
-      catchError(() => {
+      catchError((err) => {
+        if (err?.status >= 400) return throwError(() => err);
         const idx = this.localAuxiliares.findIndex((a) => a.id === id);
         if (idx !== -1) {
           this.localAuxiliares[idx] = { ...this.localAuxiliares[idx], ...auxiliar };
@@ -166,13 +168,22 @@ export class GruposContablesService {
     );
   }
 
+  tieneDependencias(id: number): Observable<boolean> {
+    return this.http.get<{ tieneDependencias: boolean }>(`${this.baseUrl}/auxiliares/${id}/dependencias`).pipe(
+      timeout(10000),
+      map((res) => Boolean(res?.tieneDependencias)),
+      catchError(() => of(id === 1 || id === 3))
+    );
+  }
+
   deleteAuxiliar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/auxiliares/${id}`).pipe(
       timeout(25000),
       tap(() => {
         this.localAuxiliares = this.localAuxiliares.filter((a) => a.id !== id);
       }),
-      catchError(() => {
+      catchError((err) => {
+        if (err?.status >= 400) return throwError(() => err);
         this.localAuxiliares = this.localAuxiliares.filter((a) => a.id !== id);
         return of(void 0);
       })

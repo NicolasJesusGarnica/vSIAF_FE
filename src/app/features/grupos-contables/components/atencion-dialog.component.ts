@@ -11,15 +11,17 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild }
           <button type="button" class="win-modal__close" (click)="cancel.emit()" aria-label="Cerrar">×</button>
         </div>
         <div class="win-modal__body">
-          <span class="win-modal__icon" aria-hidden="true">{{ type === 'info' ? 'i' : '?' }}</span>
+          @if (type !== 'plain') {
+            <span class="win-modal__icon" aria-hidden="true">{{ type === 'info' ? 'i' : '?' }}</span>
+          }
           <span class="win-modal__text">{{ message }}</span>
         </div>
         <div class="win-modal__footer">
-          @if (type === 'info') {
-            <button #siBtn type="button" class="win-btn win-btn--primary" (click)="cancel.emit()">Aceptar</button>
-          } @else {
+          @if (type === 'confirm') {
             <button #siBtn type="button" class="win-btn win-btn--primary" (click)="confirm.emit()">Sí</button>
             <button type="button" class="win-btn" (click)="cancel.emit()">No</button>
+          } @else {
+            <button #siBtn type="button" class="win-btn win-btn--primary" (click)="cancel.emit()">Aceptar</button>
           }
         </div>
       </div>
@@ -112,7 +114,7 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild }
 export class AtencionDialogComponent implements OnInit {
   @Input() title = 'ATENCION';
   @Input() message = '';
-  @Input() type: 'confirm' | 'info' = 'confirm';
+  @Input() type: 'confirm' | 'info' | 'plain' = 'confirm';
   @Output() confirm = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
   @ViewChild('siBtn') siBtn?: ElementRef<HTMLButtonElement>;
